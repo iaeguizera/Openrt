@@ -26,24 +26,45 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      # GitHub-hosted Ubuntu runners already include Android SDK.
-      # Do not use android-actions/setup-android here: its default package list
-      # requests the obsolete SDK package named "tools".
-      - name: Check Android SDK
+      - name: Locate Android SDK tools
+        shell: bash
         run: |
-          echo "ANDROID_HOME=${ANDROID_HOME}"
-          test -n "${ANDROID_HOME}"
-          command -v sdkmanager
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-<unset>}"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$SDK_ROOT" || ! -d "$SDK_ROOT" ]]; then
+            echo "Android SDK directory was not found on this runner."
+            exit 1
+          fi
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "sdkmanager was not found under $SDK_ROOT/cmdline-tools"
+            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager -print || true
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "Using sdkmanager: $SDKMANAGER"
 
-      - name: Accept licenses and install required SDK packages
+      - name: Accept licenses and install SDK packages
+        shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          set -euo pipefail
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Extract Openrt project
+        shell: bash
         run: |
+          set -euo pipefail
           test -f Openrt_Native_3.0_GitHub_Actions.zip
-          unzip -q Openrt_Native_3.0_GitHub_Actions.zip
+          unzip -q -o Openrt_Native_3.0_GitHub_Actions.zip
+          if [[ -f OpenrtNative/OpenrtNative/app/build.gradle.kts ]]; then
+            mv OpenrtNative/OpenrtNative/* OpenrtNative/
+            rmdir OpenrtNative/OpenrtNative
+          fi
           test -f OpenrtNative/app/build.gradle.kts
           test -f OpenrtNative/settings.gradle.kts
 

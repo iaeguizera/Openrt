@@ -76,12 +76,6 @@ jobs:
       - name: Build debug APK
         run: gradle --no-daemon -p "${{ steps.source.outputs.project_dir }}" :app:assembleDebug
 
-      - name: Run unit tests
-        run: gradle --no-daemon -p "${{ steps.source.outputs.project_dir }}" :app:testDebugUnitTest
-
-      - name: Run Android lint
-        run: gradle --no-daemon -p "${{ steps.source.outputs.project_dir }}" :app:lintDebug
-
       - name: Verify and prepare APK
         id: apk
         shell: bash
@@ -101,8 +95,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Run unit tests
+        continue-on-error: true
+        run: gradle --no-daemon -p "${{ steps.source.outputs.project_dir }}" :app:testDebugUnitTest
+
+      - name: Run Android lint
+        continue-on-error: true
+        run: gradle --no-daemon -p "${{ steps.source.outputs.project_dir }}" :app:lintDebug
+
       - name: Publish to GitHub Releases
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

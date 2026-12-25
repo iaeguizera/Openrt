@@ -8,7 +8,7 @@ on:
     branches: [main, master]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: openrt-apk-${{ github.ref }}
@@ -69,7 +69,9 @@ jobs:
           fi
           PROJECT_DIR="${BUILD_FILE%/app/build.gradle.kts}"
           [[ -f "$PROJECT_DIR/settings.gradle.kts" || -f "$PROJECT_DIR/settings.gradle" ]]
+          VERSION="$(grep -oP 'versionName\s*=\s*"\K[^"]+' "$BUILD_FILE" || echo '0.0.0')"
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Build debug APK
         run: gradle --no-daemon -p "${{ steps.source.outputs.project_dir }}" :app:assembleDebug
@@ -80,13 +82,46 @@ jobs:
       - name: Run Android lint
         run: gradle --no-daemon -p "${{ steps.source.outputs.project_dir }}" :app:lintDebug
 
-      - name: Verify APK
-        run: test -s "${{ steps.source.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk"
+      - name: Verify and prepare APK
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="${{ steps.source.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$SRC"
+          OUT="$RUNNER_TEMP/OpenRT-${{ steps.source.outputs.version }}-debug.apk"
+          cp "$SRC" "$OUT"
+          echo "apk_path=$OUT" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Openrt-debug-apk
-          path: ${{ steps.source.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.apk.outputs.apk_path }}
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish to GitHub Releases
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v${{ steps.source.outputs.version }}"
+          APK="${{ steps.apk.outputs.apk_path }}"
+          NOTES_FILE="${{ steps.source.outputs.project_dir }}/RELEASE_NOTES.md"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          elif [[ -f "$NOTES_FILE" ]]; then
+            gh release create "$TAG" "$APK" \
+              --target "$GITHUB_SHA" \
+              --title "OpenRT ${{ steps.source.outputs.version }}" \
+              --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" "$APK" \
+              --target "$GITHUB_SHA" \
+              --title "OpenRT ${{ steps.source.outputs.version }}" \
+              --generate-notes
+          fi

@@ -1,4 +1,4 @@
-name: Build Openrt Native APK
+name: Build prismind agent Native APK
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: openrt-apk-${{ github.ref }}
+  group: prismind-agent-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -52,13 +52,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="$(find . -maxdepth 4 -type f -iname 'openrt.zip' -print -quit)"
+          ZIP="$(find . -maxdepth 4 -type f -iname 'prismind.zip' -print -quit)"
           if [[ -z "$ZIP" ]]; then
-            echo "::error::Não encontrei openrt.zip na raiz do repositório."
+            echo "::error::Não encontrei prismind.zip na raiz do repositório."
             find . -maxdepth 3 -type f | sort | head -100
             exit 1
           fi
-          DEST="$RUNNER_TEMP/openrt-source"
+          DEST="$RUNNER_TEMP/prismind-source"
           mkdir -p "$DEST"
           unzip -q -o "$ZIP" -d "$DEST"
           BUILD_FILE="$(find "$DEST" -type f -path '*/app/build.gradle.kts' -print -quit)"
@@ -83,14 +83,14 @@ jobs:
           set -euo pipefail
           SRC="${{ steps.source.outputs.project_dir }}/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$SRC"
-          OUT="$RUNNER_TEMP/OpenRT-${{ steps.source.outputs.version }}-debug.apk"
+          OUT="$RUNNER_TEMP/prismind-${{ steps.source.outputs.version }}-debug.apk"
           cp "$SRC" "$OUT"
           echo "apk_path=$OUT" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Openrt-debug-apk
+          name: prismind-debug-apk
           path: ${{ steps.apk.outputs.apk_path }}
           if-no-files-found: error
           retention-days: 14
@@ -119,11 +119,11 @@ jobs:
           elif [[ -f "$NOTES_FILE" ]]; then
             gh release create "$TAG" "$APK" \
               --target "$GITHUB_SHA" \
-              --title "OpenRT ${{ steps.source.outputs.version }}" \
+              --title "Prismind ${{ steps.source.outputs.version }}" \
               --notes-file "$NOTES_FILE"
           else
             gh release create "$TAG" "$APK" \
               --target "$GITHUB_SHA" \
-              --title "OpenRT ${{ steps.source.outputs.version }}" \
+              --title "Prismind ${{ steps.source.outputs.version }}" \
               --generate-notes
           fi

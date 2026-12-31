@@ -1,21 +1,21 @@
 <div align="center">
 
-<img src="docs/images/prismind-logo.png" alt="Logotipo do Prismind" width="150">
+<img src="images/prismind-logo.png" alt="Logotipo do Prismind" width="150">
 
 # Prismind
 
 ### Seu assistente de IA nativo para Android.
 
-[![Build](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/actions/workflows/build.yml/badge.svg)](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/actions/workflows/build.yml)
-[![Última release](https://img.shields.io/github/v/release/SEU_USUARIO/SEU_REPOSITORIO?display_name=tag&label=release)](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/SEU_USUARIO/SEU_REPOSITORIO/total?label=downloads)](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/releases)
+[![Build](https://github.com/iaeguizera/prismindAgent/actions/workflows/build.yml/badge.svg)](https://github.com/iaeguizera/prismindAgent/actions/workflows/build.yml)
+[![Última release](https://img.shields.io/github/v/release/iaeguizera/prismindAgent?display_name=tag&label=release)](https://github.com/iaeguizera/prismindAgent/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/iaeguizera/prismindAgent/total?label=downloads)](https://github.com/iaeguizera/prismindAgent/releases)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-n%C3%A3o%20informada-lightgrey)](#licen%C3%A7a)
 
 **Kotlin · Jetpack Compose · Android · SQLite · Function Calling**
 
-[Baixar APK](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/releases/latest) ·
-[Ver versões](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/releases) ·
-[Reportar problema](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/issues)
+[Baixar APK](https://github.com/iaeguizera/prismindAgent/releases/latest) ·
+[Ver versões](https://github.com/iaeguizera/prismindAgent/releases) ·
+[Reportar problema](https://github.com/iaeguizera/prismindAgent/issues)
 
 </div>
 
@@ -498,7 +498,7 @@ Contribuições são bem-vindas.
    - passos para reproduzir/testar;
    - capturas reais de tela, quando a interface for alterada.
 
-Para relatar bugs, abra uma [Issue](https://github.com/SEU_USUARIO/SEU_REPOSITORIO/issues) e inclua a versão, a versão do Android, o provedor/modelo (sem revelar chaves) e os passos para reproduzir.
+Para relatar bugs, abra uma [Issue](https://github.com/iaeguizera/prismindAgent/issues) e inclua a versão, a versão do Android, o provedor/modelo (sem revelar chaves) e os passos para reproduzir.
 
 ## Privacidade
 

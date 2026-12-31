@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="prismind-logo.png" alt="Logotipo do Prismind" width="150">
+<img src="prismind_logo.png" alt="Logotipo do Prismind" width="150">
 
 # Prismind
 

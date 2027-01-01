@@ -1,0 +1,27 @@
+# --- Android / Gradle ---
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.externalNativeBuild/
+.cxx/
+captures/
+
+# --- Artefatos de build (publicados como Release/artefato da CI, nunca no Git) ---
+*.apk
+*.aab
+
+# --- Segredos: nunca versionar ---
+*.keystore
+*.jks
+keystore.properties
+
+# --- Sistema / editores ---
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# --- Logs e temporários ---
+*.log

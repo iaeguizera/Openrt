@@ -1,7 +1,10 @@
 # Prismind 8.0 — Roadmap de Evolução
 
+> **Documento de época:** descreve o estado na versão 8.3.1. Para a versão atual, consulte o [`README.md`](../../README.md) e as [`RELEASE_NOTES.md`](../RELEASE_NOTES.md).
+
+
 ## Estado atual
-- Versão atual: **8.3.1 (`versionCode 29`)**. Pendências em [`AUDITORIA_RELEASE.md`](AUDITORIA_RELEASE.md).
+- Versão atual: **8.3.1 (`versionCode 29`)**. Pendências em [`AUDITORIA_RELEASE.md`](../audit/AUDITORIA_RELEASE.md).
 - Stack: Kotlin 2.0.21, Jetpack Compose (BOM 2024.12.01), AGP 8.9.1, `minSdk 26`, `targetSdk 36`, `compileSdk 36`, JDK 17.
 - Banco local: SQLite v4 (`ConversationStore`) com migração não destrutiva `v1 → v2 → v3 → v4`.
 - Segurança: `ApiKeyVault` (AES-GCM / Android Keystore) + `BackupManager` (SHA-256 e criptografia opcional AES-GCM/PBKDF2).

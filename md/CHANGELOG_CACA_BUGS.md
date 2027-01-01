@@ -1,4 +1,4 @@
-> **Arquivo histórico:** as alterações abaixo pertencem à operação de correção anterior à versão 7.0.0. Para o estado atual e próximas etapas, consulte [`UPGRADE_ROADMAP.md`](../roadmap/UPGRADE_ROADMAP.md).
+> **Arquivo histórico:** as alterações abaixo pertencem à operação de correção anterior à versão 7.0.0. Para o estado atual e próximas etapas, consulte `UPGRADE_ROADMAP.md`.
 
 # Operação Caça-Bugs — alterações aplicadas
 

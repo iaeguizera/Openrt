@@ -1,0 +1,10 @@
+# Normaliza fins de linha em texto e preserva binários
+* text=auto eol=lf
+
+*.png binary
+*.ttf binary
+*.apk binary
+*.aab binary
+*.keystore binary
+*.jks binary
+*.zip binary

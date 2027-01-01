@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="prismind_logo.png" alt="Logotipo do Prismind" width="150">
+<img src="assets/prismind_logo.png" alt="Logotipo do Prismind" width="150">
 
 # Prismind
 
@@ -280,7 +280,7 @@ As ferramentas de pesquisa e extração também enviam termos de busca ou solici
 
 **Importante:** `PRIVACY.md` está identificado no próprio repositório como rascunho. Não o considere uma política legal final. Antes de distribuir publicamente, preencha responsável, contato e data, revise os fluxos reais e publique uma URL acessível da política.
 
-Leia: [`PRIVACY.md`](PRIVACY.md) e [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
+Leia: [`PRIVACY.md`](docs/PRIVACY.md) e [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
 
 ## Requisitos
 
@@ -313,12 +313,11 @@ Leia: [`PRIVACY.md`](PRIVACY.md) e [`docs/ASSISTANT.md`](docs/ASSISTANT.md).
 
 ### Abrir no Android Studio
 
-1. Baixe ou clone o repositório.
-2. Extraia o arquivo-fonte `prismind.zip` caso ele seja mantido como arquivo de origem no repositório.
-3. Abra no Android Studio a pasta que contém `settings.gradle.kts`.
-4. Configure o JDK 17 e o Android SDK 36.
-5. Aguarde a sincronização do Gradle.
-6. Selecione a configuração `app` e execute a compilação.
+1. Clone o repositório (o código-fonte está em texto puro na raiz — não há ZIP de código).
+2. Abra no Android Studio a pasta que contém `settings.gradle.kts`.
+3. Configure o JDK 17 e o Android SDK 36.
+4. Aguarde a sincronização do Gradle.
+5. Selecione a configuração `app` e execute a compilação.
 
 ### Compilar pelo terminal
 
@@ -369,12 +368,14 @@ O workflow está configurado para iniciar em:
 1. Faz checkout do repositório.
 2. Configura JDK 17.
 3. Configura Gradle 8.11.1.
-4. Instala pacotes do Android SDK.
-5. Localiza `prismind.zip` no repositório e extrai o projeto.
-6. Executa `:app:assembleDebug`.
-7. Publica o APK Debug como artefato por 14 dias.
-8. Executa testes unitários e Android Lint com `continue-on-error: true`.
-9. Em push para `main` ou `master`, cria ou atualiza a GitHub Release da tag `v<versionName>` e envia o APK.
+4. Instala `platforms;android-36` e `build-tools;36.0.0` (alinhado ao `compileSdk`/`targetSdk` do módulo).
+5. Executa os testes unitários (`:app:testDebugUnitTest`) — se falharem, o job para e nada é publicado.
+6. Executa o Android Lint (`:app:lintDebug`) com `continue-on-error: true` (a tornar bloqueante após a primeira execução verde).
+7. Executa `:app:assembleDebug`.
+8. Publica o APK Debug como artefato por 14 dias.
+9. Em push para `main` ou `master`, cria ou atualiza a GitHub Release da tag `v<versionName>` e envia o APK, usando `docs/RELEASE_NOTES.md` como texto da release.
+
+Há ainda um job separado `evals`, que executa `sh evals/run.sh` (offline, só JDK) em toda push/PR.
 
 ### Indicadores dinâmicos
 
@@ -392,9 +393,7 @@ pelo caminho real do repositório, por exemplo `organizacao/prismind`.
 
 Quando o workflow publica uma nova release, o link de instalação acima aponta para a release mais recente. O conteúdo do README em si é atualizado quando um commit que altera o arquivo é enviado ao GitHub.
 
-**Transparência da automação:** no workflow atual, testes e Lint não bloqueiam a publicação porque usam `continue-on-error: true`. Portanto, um APK publicado não significa, por si só, que toda a suíte de testes e o Lint passaram. Consulte sempre a execução específica em Actions.
-
-> **Verificação importante antes de ativar a CI:** o workflow incluído instala `platforms;android-35` e `build-tools;35.0.0`, enquanto o módulo declara `compileSdk = 36`. Ajuste a etapa de instalação do SDK para instalar também `platforms;android-36` e ferramentas compatíveis antes de considerar a automação validada.
+**Transparência da automação:** os testes unitários bloqueiam a publicação (se falharem, o APK não é gerado). O Lint ainda usa `continue-on-error: true`, portanto um APK publicado não significa, por si só, que o Lint passou. Consulte sempre a execução específica em Actions.
 
 ## Testes e qualidade
 
@@ -410,38 +409,36 @@ A documentação de `docs/ASSISTANT.md` registra uma execução de 40 casos dete
 
 Consulte também:
 
-- [`AUDITORIA_RELEASE.md`](AUDITORIA_RELEASE.md)
-- [`UPGRADE_ROADMAP.md`](UPGRADE_ROADMAP.md)
-- [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
-- [`QUALITY_AND_RESPONSIVENESS.md`](QUALITY_AND_RESPONSIVENESS.md)
+- [`AUDITORIA_RELEASE.md`](docs/audit/AUDITORIA_RELEASE.md)
+- [`UPGRADE_ROADMAP.md`](docs/roadmap/UPGRADE_ROADMAP.md)
+- [`RELEASE_NOTES.md`](docs/RELEASE_NOTES.md)
+- [`QUALITY_AND_RESPONSIVENESS.md`](docs/history/QUALITY_AND_RESPONSIVENESS.md)
 
 ## Estrutura do projeto
 
 ```text
 Prismind/
-├── .github/
-│   └── workflows/
-│       └── build.yml
-├── app/
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/app/openrt/nativeapp/
-│   │   │   ├── assets/
-│   │   │   └── res/
-│   │   └── test/
+├── .github/workflows/     # CI (build, testes, lint, evals e release)
+├── app/                   # Módulo Android (código, recursos e testes)
+│   ├── src/main/java/app/openrt/nativeapp/
+│   ├── src/main/res/      # Inclui o logotipo em drawable-nodpi/
+│   ├── src/test/          # Testes JVM
 │   ├── build.gradle.kts
 │   └── proguard-rules.pro
-├── docs/
-│   ├── ASSISTANT.md
-│   └── images/
-│       └── prismind-logo.png
-├── evals/
-├── AUDITORIA_RELEASE.md
-├── PRIVACY.md
-├── RELEASE_NOTES.md
-├── UPGRADE_ROADMAP.md
+├── assets/                # Imagens do repositório (logotipo do README)
+│   └── prismind_logo.png
+├── docs/                  # Documentação (índice em docs/README.md)
+│   ├── ASSISTANT.md       # Contratos, guardrails e evals do assistente
+│   ├── PRIVACY.md         # Política de privacidade (rascunho)
+│   ├── RELEASE_NOTES.md   # Notas de versão (texto da GitHub Release)
+│   ├── audit/             # Auditorias de release
+│   ├── history/           # Documentos de etapas anteriores
+│   └── roadmap/           # Roadmap de evolução
+├── evals/                 # Evals determinísticos (sh evals/run.sh)
 ├── build.gradle.kts
 ├── settings.gradle.kts
+├── gradle.properties
+├── CONTRIBUTING.md
 └── README.md
 ```
 
@@ -451,9 +448,8 @@ Este README descreve o conteúdo encontrado no arquivo-fonte recebido; não afir
 
 Pontos importantes:
 
-- O projeto recebido não inclui Gradle Wrapper.
-- A CI atual instala Android SDK 35 embora o módulo declare `compileSdk = 36`; a configuração precisa ser alinhada.
-- Testes e Lint no workflow estão configurados para não interromper o job quando falham.
+- O projeto não inclui Gradle Wrapper (veja como gerá-lo em [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+- No workflow, os testes unitários bloqueiam a publicação; o Lint ainda não bloqueia (`continue-on-error: true`).
 - A publicação automatizada descrita é do APK Debug, não de um APK Release assinado nem de um AAB.
 - A auditoria de release lista tarefas pendentes antes de uma publicação na Play Store.
 - `PRIVACY.md` é um rascunho e precisa de revisão antes de ser publicado como política oficial.
@@ -461,7 +457,7 @@ Pontos importantes:
 
 ## Histórico de versões
 
-A versão atual declarada no Gradle é **8.9.0**. O histórico detalhado está em [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
+A versão atual declarada no Gradle é **8.9.0**. O histórico detalhado está em [`RELEASE_NOTES.md`](docs/RELEASE_NOTES.md).
 
 Destaques documentados nas versões recentes:
 
@@ -480,7 +476,7 @@ Destaques documentados nas versões recentes:
 
 ## Como contribuir
 
-Contribuições são bem-vindas.
+Contribuições são bem-vindas. Veja os pré-requisitos, comandos de build/teste e convenções em [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 1. Faça um fork do repositório.
 2. Crie uma branch para sua alteração:
@@ -502,11 +498,11 @@ Para relatar bugs, abra uma [Issue](https://github.com/iaeguizera/prismindAgent/
 
 ## Privacidade
 
-Consulte [`PRIVACY.md`](PRIVACY.md). O documento atual está marcado como rascunho; revise-o antes de usar como declaração oficial.
+Consulte [`PRIVACY.md`](docs/PRIVACY.md). O documento atual está marcado como rascunho; revise-o antes de usar como declaração oficial.
 
 ## Licença
 
-Nenhum arquivo de licença foi identificado no pacote recebido. Até que uma licença seja adicionada ao repositório, não presuma que o código esteja liberado para redistribuição, modificação ou uso comercial.
+Ainda não há arquivo `LICENSE` no repositório. Até que uma licença seja escolhida e adicionada, não presuma que o código esteja liberado para redistribuição, modificação ou uso comercial.
 
 ---
 

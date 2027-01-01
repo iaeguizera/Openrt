@@ -1,5 +1,8 @@
 # Auditoria de release: Prismind 8.3.1 (versionCode 29), 29/12/2026
 
+> **Documento de época:** auditoria da versão 8.3.1 (29/12/2026). Para a versão atual, consulte o [`README.md`](../../README.md) e as [`RELEASE_NOTES.md`](../RELEASE_NOTES.md).
+
+
 ## Resumo
 **Ainda não pronto para a loja.** Correções aplicadas, mas nada foi compilado nem testado (o ambiente não tinha Android SDK, Gradle nem rede para build), e há bloqueadores que dependem do dono.
 
